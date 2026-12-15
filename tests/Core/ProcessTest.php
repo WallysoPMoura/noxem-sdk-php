@@ -40,14 +40,14 @@ PHP, var_export($this->server->dsn(), true)));
 
     public function test_erro_fatal_capturado_no_shutdown(): void
     {
-        IngestServer::runScript(sprintf(<<<'PHP'
+        $result = IngestServer::runScript(sprintf(<<<'PHP'
 \Noxem\init(['dsn' => %s]);
 ini_set('memory_limit', '16M');
 $dados = [];
 while (true) { $dados[] = str_repeat('x', 1024 * 1024); }
 PHP, var_export($this->server->dsn(), true)));
         $events = $this->server->events();
-        self::assertCount(1, $events);
+        self::assertCount(1, $events, 'saída do script: ' . $result['stderr'] . $result['stdout']);
         self::assertSame('fatal', $events[0]['level']);
         self::assertSame('E_ERROR', $events[0]['exceptions'][0]['type']);
         self::assertStringContainsString('Allowed memory size', $events[0]['exceptions'][0]['value']);
