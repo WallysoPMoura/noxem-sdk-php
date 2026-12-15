@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://noxem.cloud/schemas/errors/event-v1.json",
+  "title": "Evento de erro da Noxem, protocolo v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["id", "timestamp", "platform"],
+  "anyOf": [
+    { "required": ["exceptions"], "properties": { "exceptions": { "minItems": 1 } } },
+    { "required": ["message"] }
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^([0-9a-fA-F]{32}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$" },
+    "timestamp": { "type": ["string", "number"] },
+    "level": { "enum": ["fatal", "error", "warning", "info", "debug"] },
+    "platform": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "environment": { "type": "string" },
+    "release": { "type": "string" },
+    "serverName": { "type": "string" },
+    "transaction": { "type": "string" },
+    "logger": { "type": "string" },
+    "message": {
+      "type": "object",
+      "required": ["formatted"],
+      "properties": { "formatted": { "type": "string" }, "template": { "type": "string" } }
+    },
+    "exceptions": { "type": "array", "items": { "$ref": "#/$defs/exception" } },
+    "breadcrumbs": { "type": "array", "items": { "$ref": "#/$defs/breadcrumb" } },
+    "request": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string" },
+        "url": { "type": "string" },
+        "queryString": { "type": "string" },
+        "headers": {
+          "oneOf": [
+            { "type": "object", "additionalProperties": { "type": "string" } },
+            { "type": "array", "items": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "string" }], "minItems": 2, "maxItems": 2 } }
+          ]
+        },
+        "data": {}
+      }
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "ipAddress": { "type": "string" }
+      }
+    },
+    "tags": { "type": "object", "additionalProperties": { "type": "string" } },
+    "contexts": { "type": "object", "additionalProperties": { "type": "object" } },
+    "extra": { "type": "object" },
+    "fingerprint": { "type": "array", "items": { "type": "string" } },
+    "replayId": { "type": "string", "pattern": "^[0-9a-fA-F]{32}$" }
+  },
+  "$defs": {
+    "frame": {
+      "type": "object",
+      "properties": {
+        "filename": { "type": "string" },
+        "absPath": { "type": "string" },
+        "module": { "type": "string" },
+        "function": { "type": "string" },
+        "lineno": { "type": "integer" },
+        "colno": { "type": "integer" },
+        "inApp": { "type": "boolean" },
+        "contextLine": { "type": "string" },
+        "preContext": { "type": "array", "items": { "type": "string" } },
+        "postContext": { "type": "array", "items": { "type": "string" } },
+        "vars": { "type": "object" }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "value": { "type": "string" },
+        "module": { "type": "string" },
+        "handled": { "type": "boolean" },
+        "mechanism": { "type": "string" },
+        "frames": { "type": "array", "items": { "$ref": "#/$defs/frame" } }
+      }
+    },
+    "breadcrumb": {
+      "type": "object",
+      "required": ["timestamp"],
+      "properties": {
+        "timestamp": { "type": ["string", "number"] },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "level": { "type": "string" },
+        "message": { "type": "string" },
+        "data": { "type": "object" }
+      }
+    }
+  }
+}

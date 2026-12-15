@@ -1,0 +1,36 @@
+{
+    "name": "noxem/noxem",
+    "description": "Rastreamento de erros da Noxem para PHP e Laravel",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["noxem", "errors", "error-tracking", "monitoring", "laravel"],
+    "homepage": "https://github.com/WallysoPMoura/noxem-sdk-php",
+    "require": {
+        "php": "^8.1",
+        "ext-json": "*"
+    },
+    "suggest": {
+        "ext-curl": "Envio mais rápido e com tempo máximo confiável",
+        "ext-zlib": "Comprime os eventos antes do envio"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0",
+        "opis/json-schema": "^2.6"
+    },
+    "autoload": {
+        "psr-4": { "Noxem\\": "src/" },
+        "files": ["src/functions.php"]
+    },
+    "autoload-dev": {
+        "psr-4": { "Noxem\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Noxem\\Laravel\\NoxemServiceProvider"]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
