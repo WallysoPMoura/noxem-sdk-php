@@ -11,6 +11,12 @@ abstract class TestCase extends Base
 {
     public const KEY = '0123456789abcdef0123456789abcdef';
 
+    /** O mesmo que `schemaErrors`, para testes que estendem outra classe base. */
+    public static function schemaErrorsFor(array $event): array
+    {
+        return self::schemaErrors($event);
+    }
+
     /** Erros do esquema v1 (lista vazia quando o evento é válido). */
     protected static function schemaErrors(array $event): array
     {

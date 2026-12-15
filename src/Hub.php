@@ -56,6 +56,23 @@ final class Hub
         }
     }
 
+    /** Abre um escopo novo (cópia do atual). Feche com `popScope()`. Útil em filas e workers longos. */
+    public function pushScope(): Scope
+    {
+        $scope = clone $this->getScope();
+        $this->scopes[] = $scope;
+        return $scope;
+    }
+
+    public function popScope(): bool
+    {
+        if (count($this->scopes) <= 1) {
+            return false;
+        }
+        array_pop($this->scopes);
+        return true;
+    }
+
     public function configureScope(callable $callback): void
     {
         try {

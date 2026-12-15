@@ -1,6 +1,6 @@
 # noxem/noxem
 
-Rastreamento de erros da [Noxem](https://noxem.cloud) para PHP 8.1+ (e Laravel, em breve neste pacote).
+Rastreamento de erros da [Noxem](https://noxem.cloud) para PHP 8.1+ e Laravel 12 e 13.
 
 Envia exceções não tratadas, erros fatais (inclusive falta de memória) e o que você capturar à mão,
 com a pilha de chamadas, as linhas de código em volta e uma trilha do que aconteceu antes.
@@ -42,6 +42,43 @@ try {
 \Noxem\addBreadcrumb(['category' => 'pagamento', 'message' => 'Cobrança enviada']);
 ```
 
+## Laravel
+
+O pacote se registra sozinho. Coloque o endereço no `.env` e teste:
+
+```bash
+NOXEM_DSN=https://<chave>@ingest.noxem.cloud/<projeto>
+NOXEM_RELEASE=loja@1.4.2   # opcional
+```
+
+```bash
+php artisan noxem:test
+```
+
+Os erros chegam pelo `report()` do Laravel, então o que está em `dontReport` (ou é filtrado no
+`withExceptions` do `bootstrap/app.php`) continua de fora. Cada erro leva:
+
+- a rota (`GET /pedidos/{id}`) e a requisição, sem query string, cookies ou cabeçalhos de autenticação;
+- o id do usuário logado (o e-mail só com `NOXEM_SEND_DEFAULT_PII=true`);
+- a trilha: rota, consultas SQL **sem os valores**, logs, jobs e comandos do artisan.
+
+Jobs com erro são enviados com a trilha do próprio job, e cada job (e cada requisição no Octane)
+tem o seu escopo, para a trilha de um não aparecer no outro.
+
+Para mudar o que entra na trilha, publique a configuração:
+
+```bash
+php artisan vendor:publish --tag=noxem-config
+```
+
+| Variável | Padrão |
+| --- | --- |
+| `NOXEM_DSN` | — (sem ele, nada é enviado) |
+| `NOXEM_ENVIRONMENT` | o `APP_ENV` |
+| `NOXEM_RELEASE` | — |
+| `NOXEM_SAMPLE_RATE` | `1.0` |
+| `NOXEM_SEND_DEFAULT_PII` | `false` |
+
 ## Opções
 
 | Opção | Padrão | O que faz |
@@ -63,6 +100,11 @@ try {
 ```bash
 composer install
 vendor/bin/phpunit --testsuite core
+
+# Laravel
+composer require --dev --no-update laravel/framework:13.45.0 orchestra/testbench:11.3.1
+composer update
+vendor/bin/phpunit --testsuite laravel
 ```
 
 ## Licença

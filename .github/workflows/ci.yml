@@ -21,3 +21,25 @@ jobs:
           coverage: none
       - run: composer update --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/phpunit --testsuite core
+
+  laravel:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Versões com mais de 7 dias de publicadas.
+          - { laravel: '12.75.0', testbench: '10.13.0', php: '8.2' }
+          - { laravel: '13.45.0', testbench: '11.3.1', php: '8.3' }
+          - { laravel: '13.45.0', testbench: '11.3.1', php: '8.4' }
+    name: laravel ${{ matrix.laravel }} (php ${{ matrix.php }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, zlib, json, pdo_sqlite
+          coverage: none
+      - run: composer require --dev --no-update "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}"
+      - run: composer update --no-interaction --prefer-dist --no-progress
+      - run: vendor/bin/phpunit --testsuite laravel
