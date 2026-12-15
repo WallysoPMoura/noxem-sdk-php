@@ -1,6 +1,6 @@
 # noxem/noxem
 
-Rastreamento de erros da [Noxem](https://noxem.cloud) para PHP 8.1+ e Laravel 12 e 13.
+Rastreamento de erros da [Noxem](https://noxem.cloud) para PHP 8.2+ e Laravel 12 e 13.
 
 Envia exceções não tratadas, erros fatais (inclusive falta de memória) e o que você capturar à mão,
 com a pilha de chamadas, as linhas de código em volta e uma trilha do que aconteceu antes.
