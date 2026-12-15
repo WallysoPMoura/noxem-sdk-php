@@ -103,6 +103,9 @@ final class ErrorHandler
         $this->reserved = null;
         try {
             $error = error_get_last();
+            if ($error !== null && str_starts_with((string) $error['message'], 'Allowed memory size')) {
+                self::raiseMemoryLimit();
+            }
             $hub = Hub::getCurrent();
             if ($error !== null && ($error['type'] & self::FATAL)
                 && !($this->uncaughtMessage !== null && str_starts_with((string) $error['message'], 'Uncaught '))) {
@@ -118,6 +121,19 @@ final class ErrorHandler
         } catch (\Throwable) {
             // ignora
         }
+    }
+
+    /** Depois de faltar memória, dá 5 MiB a mais para montar e enviar o evento. */
+    private static function raiseMemoryLimit(): void
+    {
+        $limit = trim((string) ini_get('memory_limit'));
+        if ($limit === '' || $limit === '-1') {
+            return;
+        }
+        $bytes = (int) $limit;
+        $unit = strtolower(substr($limit, -1));
+        $bytes *= match ($unit) { 'g' => 1 << 30, 'm' => 1 << 20, 'k' => 1 << 10, default => 1 };
+        @ini_set('memory_limit', (string) ($bytes + 5 * 1024 * 1024));
     }
 
     private function breadcrumb(int $type, string $message, string $file, int $line): void

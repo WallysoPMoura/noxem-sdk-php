@@ -40,6 +40,9 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: curl, zlib, json, pdo_sqlite
           coverage: none
+      # Só para os testes: as versões com mais de 7 dias têm avisos de segurança de 09/12
+      # (corrigidos em 12.76/13.46, ainda novas demais). O SDK não fixa a versão do Laravel do cliente.
+      - run: composer config policy.advisories.block false
       - run: composer require --dev --no-update "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}"
       - run: composer update --no-interaction --prefer-dist --no-progress
       - run: vendor/bin/phpunit --testsuite laravel
