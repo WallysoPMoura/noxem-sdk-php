@@ -107,6 +107,15 @@ composer update
 vendor/bin/phpunit --testsuite laravel
 ```
 
+## Publicação
+
+O pacote `noxem/noxem` fica no [Packagist](https://packagist.org), que lê as tags deste repositório:
+
+1. Suba `Client::VERSION` em `src/Client.php` num PR e mescle na `main`.
+2. Em **Actions → Publicar versão → Run workflow**, rode na `main`.
+3. O workflow roda os testes, cria a tag `vX.Y.Z` e a release no GitHub. O Packagist recebe o aviso pelo
+   webhook e a versão nova aparece em poucos minutos.
+
 ## Licença
 
 MIT

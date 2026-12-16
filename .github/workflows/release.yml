@@ -1,0 +1,62 @@
+name: Publicar versão
+
+# Rode à mão em Actions → "Publicar versão" → Run workflow, na main.
+# Publica a versão que está em Client::VERSION (src/Client.php). Antes, suba a versão nesse arquivo num PR.
+# O workflow cria a tag vX.Y.Z e a release; o Packagist lê a tag nova pelo webhook do GitHub.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: testes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Só publica a partir da main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Rode este workflow na main (rodou em ${GITHUB_REF})."
+          exit 1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer validate --strict
+      - id: versao
+        name: Lê a versão e confere se ainda não foi publicada
+        run: |
+          version=$(php -r 'preg_match("/const VERSION = \x27([^\x27]+)\x27/", file_get_contents("src/Client.php"), $m); echo $m[1] ?? "";')
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Não achei uma versão válida em Client::VERSION (achei '${version}')."
+            exit 1
+          fi
+          echo "Versão: ${version}"
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            echo "::error::A tag v${version} já existe. Suba Client::VERSION antes de publicar."
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - name: Cria a tag e a release no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.versao.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" \
+            --target "$GITHUB_SHA" \
+            --title "v${VERSION}" \
+            --generate-notes
